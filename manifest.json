@@ -1,0 +1,9 @@
+{
+  "id": "reading-margin",
+  "name": "Reading Margin",
+  "version": "0.2.2",
+  "minAppVersion": "1.5.0",
+  "description": "Highlight passages and keep side notes without changing the Markdown source. Sidebar list, colors, export, desktop and mobile.",
+  "author": "PZQ",
+  "isDesktopOnly": false
+}
