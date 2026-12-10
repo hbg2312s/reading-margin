@@ -7,7 +7,10 @@
     "build": "tsc --noEmit && node esbuild.config.mjs production",
     "test": "node tests/build-tests.mjs && node --test tests/anchor.test.mjs tests/paths.test.mjs tests/store.test.mjs tests/overlap.test.mjs tests/tags.test.mjs tests/source-index.test.mjs tests/merge.test.mjs tests/library.test.mjs tests/search.test.mjs tests/safety.test.mjs",
     "test:ui": "node tests/ui.browser.mjs",
-    "test:obsidian": "node tests/obsidian-it.mjs"
+    "test:obsidian": "node tests/obsidian-it.mjs",
+    "dev:reload": "node ../_devkit/obsdev.mjs reload reading-margin",
+    "dev:errors": "node ../_devkit/obsdev.mjs errors",
+    "dev:mobile": "node ../_devkit/obsdev.mjs mobile-shot reading-margin F:/AppCaches/Temp/opencode/reading-margin-mobile.png --reset"
   },
   "devDependencies": {
     "@codemirror/state": "6.5.0",

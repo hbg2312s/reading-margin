@@ -186,6 +186,16 @@ npm run test:ui     # 无头 Chrome 渲染检查 + 截图（F:/AppCaches/Temp/op
 npm run test:obsidian  # 需另起一个带 --remote-debugging-port 的临时 Obsidian（真机集成）
 ```
 
+**本机手机/真机调试（跨插件通用工具 `F:\workspace 2026\Obsidian\插件\_devkit\obsdev.mjs`）**：
+
+```bash
+npm run dev:reload   # 重载插件（目标库窗口需在前台）
+npm run dev:errors   # 读取运行时错误
+npm run dev:mobile   # 官方移动模拟 + 390×844 + 重载 + 截图，最后还原桌面
+```
+
+详见 `_devkit/README.md`（支持任意插件 id / 任意库；也可 `node _devkit/obsdev.mjs eval|dom|shot|phone|desktop`）。
+
 发布前流程：`npm test && npm run build` → 复制 `main.js`、`manifest.json`、`styles.css`
 到测试库插件目录 → 让用户 `Ctrl+R` 重载 → 验收。**只复制文件不等于已加载。**
 
