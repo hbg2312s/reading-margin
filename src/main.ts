@@ -604,9 +604,24 @@ export default class ReadingMarginPlugin extends Plugin {
   }
 
   async updateHighlight(path: string, id: string, patch: Partial<Highlight>): Promise<void> {
-    await this.store.update(path, id, patch);
+    const updated = await this.store.update(path, id, patch);
+    if (updated && patch.color) this.recolorMarks(path, id, patch.color);
     const sidebar = this.getSidebarView();
     if (sidebar) await sidebar.refresh();
+  }
+
+  /** Repaints existing marks of a highlight immediately so a colour change is
+   *  visible in reading view / live preview without waiting for a full pass. */
+  private recolorMarks(path: string, id: string, color: HighlightColor): void {
+    this.app.workspace.iterateAllLeaves((leaf) => {
+      const view = leaf.view;
+      if (!(view instanceof MarkdownView) || view.file?.path !== path) return;
+      const marks = view.containerEl.querySelectorAll<HTMLElement>(`.rm-hl[data-rm-id="${CSS.escape(id)}"]`);
+      for (const mark of Array.from(marks)) {
+        for (const other of HIGHLIGHT_COLORS) mark.classList.remove(`rm-c-${other}`);
+        mark.classList.add(`rm-c-${color}`);
+      }
+    });
   }
 
   async deleteHighlight(path: string, id: string): Promise<void> {

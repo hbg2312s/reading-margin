@@ -72,8 +72,13 @@ export class HighlightPopover {
     head.appendChild(el("span", "rm-popover-title", this.host.translate("popover.title")));
     const close = el("button", "rm-icon-button rm-popover-close", "×");
     close.type = "button";
-    close.setAttribute("aria-label", this.host.translate("pill.cancel"));
-    close.addEventListener("click", () => this.close());
+    close.setAttribute("aria-label", this.host.translate("popover.delete"));
+    close.setAttribute("title", this.host.translate("popover.delete"));
+    close.addEventListener("click", () => {
+      const current = this.current;
+      this.close();
+      if (current) void this.host.removeHighlight(current.path, current.highlight.id);
+    });
     head.appendChild(close);
     box.appendChild(head);
 

@@ -278,6 +278,7 @@ async function main() {
     check("no nested highlights", result.nestedMarks === 0, result.nestedMarks);
     check("re-render is idempotent", result.reportOnTwice === 5, result.reportOnTwice);
     check("code block highlight is painted inside pre", result.codeMarks === 1, result.codeMarks);
+    check("colour change repaints the mark", result.recolour === true, result.recolour);
     check("changed text becomes one orphan", result.orphanCount === 1, result.orphanCount);
     check("orphan is not painted", result.orphanMarkCount === 0, result.orphanMarkCount);
     check("heading path captured", result.headingPaths.some((path) => path.join("/").includes("标记的两种做法")), JSON.stringify(result.headingPaths));

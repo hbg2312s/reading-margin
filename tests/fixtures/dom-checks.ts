@@ -14,6 +14,7 @@ interface Report {
   headingPaths: string[][];
   orphanMarkCount: number;
   codeMarks: number;
+  recolour: boolean;
 }
 
 function rangeForQuote(root: HTMLElement, quote: string): { from: number; to: number } | null {
@@ -109,6 +110,14 @@ const colors = Array.from(new Set(marks.map((mark) => mark.className.match(/rm-c
 const nested = document.querySelectorAll("mark.rm-hl mark.rm-hl").length;
 const codeMarks = Array.from(document.querySelectorAll<HTMLElement>("mark.rm-hl")).filter((mark) => mark.closest("pre")).length;
 
+// Colour change on an existing highlight must repaint it on the next render.
+const recolourClone = article.cloneNode(true) as HTMLElement;
+recolourClone.id = "";
+const recoloured = highlights.map((item) => (item.id === "h2" ? { ...item, color: "purple" as HighlightColor } : item));
+renderReadingHighlights(recolourClone, recoloured);
+const recolourMark = Array.from(recolourClone.querySelectorAll<HTMLElement>("mark.rm-hl")).find((mark) => mark.dataset.rmId === "h2");
+const recolour = Boolean(recolourMark && recolourMark.className.includes("rm-c-purple"));
+
 const textPreserved = (article.textContent || "") === before;
 const headingPath = highlights[0].anchor.heading;
 
@@ -136,6 +145,7 @@ const report: Report = {
   headingPaths: highlights.map((highlight) => highlight.anchor.heading),
   orphanMarkCount,
   codeMarks,
+  recolour,
 };
 
 document.getElementById("layout-result")!.textContent = JSON.stringify(report);

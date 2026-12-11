@@ -1,6 +1,6 @@
 # 接手文档 · Reading Margin（阅读边注）
 
-> 最后更新：2026-12-09 · 版本 `0.2.2` · 维护者 PZQ
+> 最后更新：2026-12-11 · 版本 `0.2.3` · 维护者 PZQ
 > 本文用于把项目完整交给下一个开发者/Agent。读它就够开始，不必翻历史记录。
 
 ---
@@ -31,8 +31,8 @@ Obsidian 插件：**非破坏性**标色 + 旁注 + 侧栏。像微信读书一�
 | --- | --- |
 | 代码目录 | `F:\workspace 2026\Obsidian\插件\reading-margin` |
 | 测试库 | `F:\workspace 2026\test OB\测试库`（`community-plugins.json` 已含 `reading-margin`） |
-| 版本 / 最低 Obsidian | `0.2.2` / `1.5.0`，`isDesktopOnly: false`（支持手机） |
-| 构建产物 | `main.js` SHA256 `0A6C96AAB98F46AFD84DC32D520181DE41D50B5FEEACD7B0803BA5CB72C5A85F`；`styles.css` `5761DCB7F36D1F16F99B587D920A340060E015C73FA7E532480D1A483D2DB3AE` |
+| 版本 / 最低 Obsidian | `0.2.3` / `1.5.0`，`isDesktopOnly: false`（支持手机） |
+| 构建产物 | `main.js` SHA256 `8A4CBE30ED4540F9DFDE524024A8F378B4F9F4A24157898314672E5C03A56D37`；`styles.css` `5761DCB7F36D1F16F99B587D920A340060E015C73FA7E532480D1A483D2DB3AE` |
 | 测试 | `npm test` = 95 个单元测试；`npm run test:ui` 无头 Chrome 渲染检查 |
 | 数据目录 | 默认可见目录 `reading-margin/`（**不是**隐藏 `.reading-margin`，见第 6 节） |
 | 测试库数据 | 已从 `.reading-margin` 迁移到 `reading-margin/`，旧目录剩余文件 0（只剩空目录壳） |
@@ -267,6 +267,7 @@ npm run dev:mobile   # 官方移动模拟 + 390×844 + 重载 + 截图，最后�
 | 2026-12-09 | **批量撤销合并为一步**：`store` 增加 `begin/endHistoryGroup()`，批量删除/批量改色合并成单个撤销步；2 个分组单测 |
 | 2026-12-09 | **搜索增强**：`search.ts` 支持正则 `/…/`、`tag:`、`color:` 组合与命中词高亮；8 个单测（95/95） |
 | 2026-12-09 | **失效标注重新定位**：失效条目「重新定位」→ 在笔记里选中新位置即改写锚点（`beginReanchor` / `reanchorToCapture`）；已用 Obsidian CLI 真机验证 |
+| 2026-12-11 | 弹窗头部 **× 改为“删除该批注”**（点一下即删，随后可「撤销上一步」恢复）；**改色即时重绘正文**（`recolorMarks`，阅读视图与实时预览）；新增无头“改色重绘”断言。0.2.3 |
 
 ---
 

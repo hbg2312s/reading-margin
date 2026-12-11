@@ -1033,8 +1033,13 @@ var HighlightPopover = class {
     head.appendChild(el("span", "rm-popover-title", this.host.translate("popover.title")));
     const close = el("button", "rm-icon-button rm-popover-close", "\xD7");
     close.type = "button";
-    close.setAttribute("aria-label", this.host.translate("pill.cancel"));
-    close.addEventListener("click", () => this.close());
+    close.setAttribute("aria-label", this.host.translate("popover.delete"));
+    close.setAttribute("title", this.host.translate("popover.delete"));
+    close.addEventListener("click", () => {
+      const current = this.current;
+      this.close();
+      if (current) void this.host.removeHighlight(current.path, current.highlight.id);
+    });
     head.appendChild(close);
     box.appendChild(head);
     const quote = el("blockquote", "rm-popover-quote", highlight.anchor.quote);
@@ -4718,9 +4723,23 @@ var ReadingMarginPlugin = class extends import_obsidian7.Plugin {
     return true;
   }
   async updateHighlight(path, id, patch) {
-    await this.store.update(path, id, patch);
+    const updated = await this.store.update(path, id, patch);
+    if (updated && patch.color) this.recolorMarks(path, id, patch.color);
     const sidebar = this.getSidebarView();
     if (sidebar) await sidebar.refresh();
+  }
+  /** Repaints existing marks of a highlight immediately so a colour change is
+   *  visible in reading view / live preview without waiting for a full pass. */
+  recolorMarks(path, id, color) {
+    this.app.workspace.iterateAllLeaves((leaf) => {
+      const view = leaf.view;
+      if (!(view instanceof import_obsidian7.MarkdownView) || view.file?.path !== path) return;
+      const marks = view.containerEl.querySelectorAll(`.rm-hl[data-rm-id="${CSS.escape(id)}"]`);
+      for (const mark of Array.from(marks)) {
+        for (const other of HIGHLIGHT_COLORS) mark.classList.remove(`rm-c-${other}`);
+        mark.classList.add(`rm-c-${color}`);
+      }
+    });
   }
   async deleteHighlight(path, id) {
     await this.store.remove(path, id);
