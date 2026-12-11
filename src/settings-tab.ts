@@ -23,6 +23,7 @@ export class MarginSettingTab extends PluginSettingTab {
     containerEl.addClass("rm-settings");
 
     containerEl.createEl("h2", { text: t("settings.tab") });
+    containerEl.createEl("div", { text: `v${this.plugin.manifest?.version ?? "?"}`, cls: "rm-settings-version" });
 
     containerEl.createEl("h3", { text: t("settings.appearance") });
     new Setting(containerEl)

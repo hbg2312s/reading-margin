@@ -1655,3 +1655,10 @@ body.rm-focus-mode .markdown-preview-view mark.rm-hl {
 .rm-sidebar .rm-badge-action:hover {
   text-decoration: underline;
 }
+
+/* ---------- Settings version ---------- */
+.rm-settings-version {
+  margin: -6px 0 10px;
+  color: var(--text-faint);
+  font-size: 0.82em;
+}

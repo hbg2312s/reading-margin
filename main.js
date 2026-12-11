@@ -1732,6 +1732,7 @@ var MarginSettingTab = class extends import_obsidian5.PluginSettingTab {
     containerEl.empty();
     containerEl.addClass("rm-settings");
     containerEl.createEl("h2", { text: t("settings.tab") });
+    containerEl.createEl("div", { text: `v${this.plugin.manifest?.version ?? "?"}`, cls: "rm-settings-version" });
     containerEl.createEl("h3", { text: t("settings.appearance") });
     new import_obsidian5.Setting(containerEl).setName(t("settings.defaultColor")).setDesc(t("settings.defaultColorDesc")).addDropdown((dropdown) => {
       for (const color of HIGHLIGHT_COLORS) {
@@ -4731,15 +4732,27 @@ var ReadingMarginPlugin = class extends import_obsidian7.Plugin {
   /** Repaints existing marks of a highlight immediately so a colour change is
    *  visible in reading view / live preview without waiting for a full pass. */
   recolorMarks(path, id, color) {
-    this.app.workspace.iterateAllLeaves((leaf) => {
-      const view = leaf.view;
-      if (!(view instanceof import_obsidian7.MarkdownView) || view.file?.path !== path) return;
-      const marks = view.containerEl.querySelectorAll(`.rm-hl[data-rm-id="${CSS.escape(id)}"]`);
-      for (const mark of Array.from(marks)) {
-        for (const other of HIGHLIGHT_COLORS) mark.classList.remove(`rm-c-${other}`);
-        mark.classList.add(`rm-c-${color}`);
-      }
-    });
+    const alpha = Math.max(0.05, Math.min(0.9, this.settings.fillOpacity));
+    const value = this.settings.colors[color] || DEFAULT_SETTINGS.colors[color];
+    const fill = rgba(value, alpha, DEFAULT_SETTINGS.colors[color]);
+    const strong = rgba(value, Math.min(1, alpha + 0.25), DEFAULT_SETTINGS.colors[color]);
+    const paint = () => {
+      this.app.workspace.iterateAllLeaves((leaf) => {
+        const view = leaf.view;
+        if (!(view instanceof import_obsidian7.MarkdownView) || view.file?.path !== path) return;
+        const marks = view.containerEl.querySelectorAll(`.rm-hl[data-rm-id="${CSS.escape(id)}"]`);
+        for (const mark of Array.from(marks)) {
+          for (const other of HIGHLIGHT_COLORS) mark.classList.remove(`rm-c-${other}`);
+          mark.classList.add(`rm-c-${color}`);
+          mark.style.setProperty("--rm-c", value);
+          mark.style.setProperty("--rm-c-fill", fill);
+          mark.style.setProperty("--rm-c-fill-strong", strong);
+        }
+      });
+    };
+    paint();
+    window.setTimeout(paint, 120);
+    window.setTimeout(paint, 450);
   }
   async deleteHighlight(path, id) {
     await this.store.remove(path, id);

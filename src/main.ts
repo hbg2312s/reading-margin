@@ -613,15 +613,28 @@ export default class ReadingMarginPlugin extends Plugin {
   /** Repaints existing marks of a highlight immediately so a colour change is
    *  visible in reading view / live preview without waiting for a full pass. */
   private recolorMarks(path: string, id: string, color: HighlightColor): void {
-    this.app.workspace.iterateAllLeaves((leaf) => {
-      const view = leaf.view;
-      if (!(view instanceof MarkdownView) || view.file?.path !== path) return;
-      const marks = view.containerEl.querySelectorAll<HTMLElement>(`.rm-hl[data-rm-id="${CSS.escape(id)}"]`);
-      for (const mark of Array.from(marks)) {
-        for (const other of HIGHLIGHT_COLORS) mark.classList.remove(`rm-c-${other}`);
-        mark.classList.add(`rm-c-${color}`);
-      }
-    });
+    const alpha = Math.max(0.05, Math.min(0.9, this.settings.fillOpacity));
+    const value = this.settings.colors[color] || DEFAULT_SETTINGS.colors[color];
+    const fill = rgba(value, alpha, DEFAULT_SETTINGS.colors[color]);
+    const strong = rgba(value, Math.min(1, alpha + 0.25), DEFAULT_SETTINGS.colors[color]);
+    const paint = () => {
+      this.app.workspace.iterateAllLeaves((leaf) => {
+        const view = leaf.view;
+        if (!(view instanceof MarkdownView) || view.file?.path !== path) return;
+        const marks = view.containerEl.querySelectorAll<HTMLElement>(`.rm-hl[data-rm-id="${CSS.escape(id)}"]`);
+        for (const mark of Array.from(marks)) {
+          for (const other of HIGHLIGHT_COLORS) mark.classList.remove(`rm-c-${other}`);
+          mark.classList.add(`rm-c-${color}`);
+          // Inline vars win over class rules and survive a later re-render.
+          mark.style.setProperty("--rm-c", value);
+          mark.style.setProperty("--rm-c-fill", fill);
+          mark.style.setProperty("--rm-c-fill-strong", strong);
+        }
+      });
+    };
+    paint();
+    window.setTimeout(paint, 120);
+    window.setTimeout(paint, 450);
   }
 
   async deleteHighlight(path: string, id: string): Promise<void> {
