@@ -2,6 +2,7 @@
 
 > 最后更新：2026-12-11 · 版本 `0.2.4` · 维护者 PZQ
 > 本文用于把项目完整交给下一个开发者/Agent。读它就够开始，不必翻历史记录。
+> 一页快速上手见 [`AGENTS.md`](AGENTS.md)；设计见 `docs/design.md`，验证见 `docs/verification.md`。
 
 ---
 
@@ -14,12 +15,12 @@ Obsidian 插件：**非破坏性**标色 + 旁注 + 侧栏。像微信读书一�
 
 ## 1. 快速上手（接手先做这 5 步）
 
-1. 读本文件；需要细节再看 `README.md`（用户向）、`docs/design.md`（设计）、`docs/verification.md`（验证说明）。
+1. 先读 [`AGENTS.md`](AGENTS.md)（一页上手）；需要细节再看本文件、`README.md`（用户向）、`docs/design.md`（设计）、`docs/verification.md`（验证说明）。
 2. `cd "F:\workspace 2026\Obsidian\插件\reading-margin"`
 3. 没有 `node_modules` 时先 `npm install`
 4. `npm test`（95 个单元测试）+ `npm run build`
 5. 把 `main.js`、`manifest.json`、`styles.css` 复制到测试库插件目录，让用户在 Obsidian 按 `Ctrl+R` 重载。
-   测试库：`F:\workspace 2026\test OB\测试库\.obsidian\plugins\reading-margin`
+   测试库：`F:\workspace 2026\Obsidian\测试库\TestOB\.obsidian\plugins\reading-margin`
 
 **主库 `F:\Obsidian blender\OB 3D` 未安装，未经用户明确同意不要动；不要杀用户正在用的 Obsidian 进程。**
 
@@ -30,7 +31,7 @@ Obsidian 插件：**非破坏性**标色 + 旁注 + 侧栏。像微信读书一�
 | 项 | 值 |
 | --- | --- |
 | 代码目录 | `F:\workspace 2026\Obsidian\插件\reading-margin` |
-| 测试库 | `F:\workspace 2026\test OB\测试库`（`community-plugins.json` 已含 `reading-margin`） |
+| 测试库 | `F:\workspace 2026\Obsidian\测试库\TestOB`（`community-plugins.json` 已含 `reading-margin`） |
 | 版本 / 最低 Obsidian | `0.2.4` / `1.5.0`，`isDesktopOnly: false`（支持手机） |
 | 构建产物 | `main.js` SHA256 `4B2B85C6317557522A7214F5198B8BB1BEB5EE58ABB1B9052B28F08C7C5E461F`；`styles.css` `0D5E3A039952B814BEBC2360A6A6D0C99DEAFAD3D8BCBBD055288F4F568136F3` |
 | 测试 | `npm test` = 95 个单元测试；`npm run test:ui` 无头 Chrome 渲染检查 |
@@ -196,10 +197,36 @@ npm run dev:mobile   # 官方移动模拟 + 390×844 + 重载 + 截图，最后�
 
 详见 `_devkit/README.md`（支持任意插件 id / 任意库；也可 `node _devkit/obsdev.mjs eval|dom|shot|phone|desktop`）。
 
+**Rust 工作台 obsdev（更强，可给 AI 用）**：`F:\workspace 2026\Obsidian\移动端模拟\dist\obsdev.exe`
+（设计/接手见 `移动端模拟\HANDOFF.md`、`AGENTS.md`）
+
+```powershell
+$O = "F:\workspace 2026\Obsidian\移动端模拟\dist\obsdev.exe"
+& $O --port 9227 --launch --vault "F:\workspace 2026\Obsidian\测试库\TestOB" status   # 需先完全退出 Obsidian
+& $O --port 9227 reload reading-margin
+& $O --port 9227 errors
+& $O --port 9227 mobile-shot "$env:TEMP\rm-mobile.png" --device iphone-14-pro --open "宙斯" --id reading-margin --reset
+```
+GUI 双击 `移动端模拟\dist\obsdev-gui.exe`；MCP 用 `dist\obsdev-mcp.exe`。
+
 发布前流程：`npm test && npm run build` → 复制 `main.js`、`manifest.json`、`styles.css`
 到测试库插件目录 → 让用户 `Ctrl+R` 重载 → 验收。**只复制文件不等于已加载。**
 
 真机验证用一次性临时仓库，不要直接跑在主库或用户正开着的仓库上。
+
+## 8.1 发布与多端安装（GitHub / BRAT / Obsidian Sync）
+
+- 仓库：`https://github.com/hbg2312s/reading-margin`（public）。
+- Release 资产：`main.js`、`manifest.json`、`styles.css`；当前最新 **0.2.4**。
+- 发版：改版本（`manifest.json`/`versions.json`/`package.json`）→ `npm test && npm run build` →
+  装测试库验收 → `git add/commit && git push` → `gh release create <ver> main.js manifest.json styles.css`。
+- **BRAT**：Add Beta plugin 填 `hbg2312s/reading-margin`。匿名 GitHub API 有 60 次/小时限流；
+  出现 `rate limit exceeded` 时，在 BRAT 设置里配 GitHub PAT（public read-only 即可）。
+- **多端安装二选一**：Obsidian Sync（勾「已安装的社区插件」）**或** BRAT 逐台安装；同时用会互相覆盖。
+- **标注数据同步**：Sync 勾「同步其他所有类型」，不要排除可见目录 `reading-margin/`；
+  每篇一个 `files/<note>.md.json`、`progress/<note>.md.json`，跨笔记不互相覆盖。
+- **同篇多端并发**：非 md 文件“最后写入者胜”；三方合并（`merge.ts`）未接线，建议同篇同一时间只在一端改。
+- 手机端确认版本：设置 → Reading Margin 顶部显示 `v0.2.4`（0.2.4 新增），以此判断是否真的加载到新版。
 
 ---
 
@@ -215,6 +242,8 @@ npm run dev:mobile   # 官方移动模拟 + 390×844 + 重载 + 截图，最后�
   - 选区从加粗中间截断产生的孤立 `**`/`__`/`~~` 已由 `stripStrayMarkers` 清理。
 - 引用截断用 `max-height`（不是 line-clamp），为了兼容 Markdown 块级子元素。
 - 手机端长按 500ms 打开菜单为模拟实现，尚未覆盖所有真机差异。
+- **改色即时重绘**：0.2.3 起 `recolorMarks`（class 切换），0.2.4 起再加内联 `--rm-c/--rm-c-fill` 变量与 120/450ms 补绘，避免重绘时序覆盖。仍需在手机端确认加载的是 **v0.2.4** 后复测；若仍不变，查 DOM/控制台定位。
+- 手机端“更新没反应”多半不是插件问题：BRAT 匿名 GitHub API 限流（60/小时，配 PAT 解决），或 Obsidian Sync 把旧版插件覆盖回去。以设置页版本号为准。
 - `getActiveViewOfType` 在侧栏获焦时返回 null——所有跳转都必须走 `leafForFile` + `setActiveLeaf`。
 - 阅读位置是滚动比例，不是字符锚点；已加图片加载后校正。
 - 旧数据迁移只在加载时执行一次；若两端都保留旧目录，可能各自迁移。
@@ -229,6 +258,7 @@ npm run dev:mobile   # 官方移动模拟 + 390×844 + 重载 + 截图，最后�
 - ~~`progress.json` 拆成按笔记文件，消除跨笔记覆盖~~ — **0.1.1 已完成**（`progress/<笔记>.md.json`，含旧文件自动迁移）
 - ~~代码块（fenced / inline code）标注~~ — **0.1.2 已完成**（阅读视图含 `pre`，源码索引保留 fenced 内容，含单测与无头渲染断言）
 - 移动端真机验收（长按菜单、抽屉、字号）
+- ~~弹窗头部 × 直接删除批注 / 改色即时重绘~~ — **0.2.3 + 0.2.4 已完成**（× 删除可撤销；`recolorMarks` 内联变量 + 补绘）
 
 **P1 · 价值功能**
 - ~~阅读统计 / 书库视图（每篇划线数、旁注数、进度、最近阅读）~~ — **0.2.0 已完成**（侧栏“书库”标签，`library.ts` 纯聚合 + 6 单测）
@@ -288,6 +318,7 @@ npm run dev:mobile   # 官方移动模拟 + 390×844 + 重载 + 截图，最后�
 
 - [ ] `npm install` 完成，`node_modules` 存在
 - [ ] `npm test` 95/95 通过
+- [ ] 版本与 Release 一致（当前 `0.2.4`；手机端设置页顶部显示 `v0.2.4`）
 - [ ] `npm run build` 通过
 - [ ] 产物已复制到测试库，哈希与本文件第 2 节一致
 - [ ] 用户已 `Ctrl+R` 重载，侧栏可打开、标注可读写
